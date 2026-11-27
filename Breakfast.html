@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القائمة الكاملة - ساكورا العرب</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f3d2e;color:#f5eedd;font-family:Tajawal,system-ui;padding:14px}
+h1{text-align:center;color:#e8c97a;margin-bottom:4px;font-size:26px}
+.sub{text-align:center;color:#ffb7c9;font-size:13px;margin-bottom:14px}
+.filters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filter-btn{background:#143f30;color:#e8c97a;border:1.5px solid #c9a24b;padding:7px 16px;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;transition:.2s}
+.filter-btn.active,.filter-btn:hover{background:#c9a24b;color:#0f3d2e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:860px;margin:auto}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.card{background:#143f30;border:2px solid #c9a24b;border-radius:22px;padding:16px;overflow:hidden;position:relative}
+.badge{display:table;background:rgba(201,162,75,.18);color:#e8c97a;border:1px solid rgba(201,162,75,.45);font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;margin:0 auto 6px}
+.card h2{font-size:18px;color:#e8c97a;text-align:center}
+.card .en{text-align:center;font-size:11px;letter-spacing:2px;color:#ffb7c9;margin:3px 0}
+.card .meta{text-align:center;font-size:12px;font-weight:800;color:#e8c97a;margin-bottom:6px}
+.card .desc{text-align:center;font-size:12px;line-height:1.6;color:#fff;opacity:.9;margin-bottom:10px}
+
+/* منطقة عرض الصورة الواحدة للطبق أو المشروب والتقسيم */
+.stage{position:relative;height:330px;margin:8px 0;border-radius:16px;overflow:hidden;background:#0c2e22;border:1px solid rgba(201,162,75,.35);display:flex;align-items:center;justify-content:center}
+.dish-img{width:100%;height:100%;object-fit:contain;transition:transform .55s cubic-bezier(.22,1,.36,1),filter .45s ease}
+.card.exploded .dish-img{transform:scale(1.04);filter:brightness(.92) contrast(1.04)}
+
+/* شارات المكونات المقسمة عند التفعيل */
+.tags-layer{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s ease}
+.card.exploded .tags-layer{opacity:1}
+.ing-tag{position:absolute;background:rgba(255,255,255,.95);color:#111;font-size:11.5px;font-weight:900;padding:5px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.35);border:1.5px solid #e8c97a;white-space:nowrap;transform:translate(-50%,-50%) scale(.88);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.card.exploded .ing-tag{transform:translate(-50%,-50%) scale(1)}
+
+/* قائمة المكونات تحت */
+.ing-list{display:none;margin-top:10px;background:#0f3d2e;border:1px dashed #c9a24b;border-radius:14px;padding:10px}
+.card.exploded .ing-list{display:block}
+.ing-list b{color:#e8c97a;font-size:13px}
+.ing-list ul{list-style:none;margin-top:6px}
+.ing-list li{font-size:13px;line-height:1.9;border-bottom:1px dashed rgba(255,255,255,.12)}
+.ing-list li:last-child{border:none}
+.ing-list li span{color:#e8c97a;font-weight:900}
+.allergens{margin-top:8px;font-size:11.5px;color:#ffb7c9}
+
+.btn{background:#8e1a2a;color:#fff;border:none;padding:12px;border-radius:999px;font-weight:900;cursor:pointer;width:100%;font-size:14px;margin-top:10px;transition:.25s}
+.btn.on{background:#c9a24b;color:#0f3d2e}
+</style>
+</head>
+<body>
+<h1>🌸 القائمة الكاملة - ساكورا العرب</h1>
+<p class="sub">اضغط على المكونات عشان تشوف تقسيم الطبق أو المشروب</p>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filterItems('all',this)">الكل (11)</button>
+  <button class="filter-btn" onclick="filterItems('dishes',this)">الأطباق والمقبلات (5)</button>
+  <button class="filter-btn" onclick="filterItems('drinks',this)">العصائر والمشروبات (6)</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const ITEMS=[
+{
+  id:'miso-foul',
+  category:'dishes',
+  tag:'فطور رئيسي',
+  name:'ميسو الفول',
+  en:'MISO FOUL',
+  price:'58 ر.س',
+  img:'Breakfast/miso_foul.png',
+  allergens:'فول، صويا، ألبان',
+  desc:'فول مدمس سعودي على الطريقة الحجازية ممزوج بمعجون الميسو الياباني، يُقدم بالسمن وزيت الزيتون وخبز التميس المحمص',
+  ingredients:[
+    {name:'سمن',detail:'سمن بلدي',x:68,y:16},
+    {name:'زيت زيتون',detail:'زيت زيتون',x:70,y:31},
+    {name:'معجون الميسو',detail:'معجون ميسو ياباني',x:68,y:46},
+    {name:'فول مهروس حجازي',detail:'فول مدمس سعودي مهروس',x:67,y:61},
+    {name:'خبز التميس المحمص',detail:'خبز تميس محمص',x:68,y:76}
+  ]
+},
+{
+  id:'arabic-coffee-matcha',
+  category:'drinks',
+  tag:'مشروب مثلج',
+  name:'قهوة عربية مثلجة',
+  en:'ARABIC COFFEE MATCHA',
+  price:'36 ر.س',
+  img:'Breakfast/arabic_coffee_matcha.png',
+  allergens:'بدون حليب',
+  desc:'قهوة عربية باردة ممزوجة بماتشا يابانية باردة، معبّرة بالهال، مثلجة ومنعشة، بدون حليب',
+  ingredients:[
+    {name:'حبوب الهال',detail:'هال عطري',x:70,y:16},
+    {name:'رغوة الماتشا',detail:'ماتشا يابانية باردة',x:70,y:31},
+    {name:'مكعبات ثلج',detail:'ثلج',x:70,y:46},
+    {name:'قهوة عربية',detail:'قهوة عربية باردة',x:70,y:62},
+    {name:'كوب التقديم',detail:'كوب زجاجي',x:70,y:78}
+  ]
+},
+{
+  id:'morning-hibiscus-sencha',
+  category:'drinks',
+  tag:'قائمة المشروبات',
+  name:'مورنينغ هيبيسكوس سينشا',
+  en:'MORNING HIBISCUS SENCHA',
+  price:'42 ر.س',
+  img:'Breakfast/morning_hibiscus_sencha.png',
+  allergens:'عسل',
+  desc:'شاي سينشا ياباني بارد، مشروب الكركديه المثلج، عسل السدر، شرائح الليمون',
+  ingredients:[
+    {name:'شرائح الليمون',detail:'شرائح ليمون طازجة',x:70,y:16},
+    {name:'عسل السدر',detail:'عسل سدر طبيعي',x:70,y:31},
+    {name:'زهور الكركديه',detail:'مشروب الكركديه المثلج',x:70,y:46},
+    {name:'أوراق سينشا اليابانية',detail:'شاي سينشا ياباني بارد',x:68,y:62},
+    {name:'مشروب هيبيسكوس سينشا مثلج',detail:'كأس التقديم المثلج',x:66,y:78}
+  ]
+},
+{
+  id:'date-hojicha-milk',
+  category:'drinks',
+  tag:'مشروب دافئ',
+  name:'موكا التمر والهوجيتشا',
+  en:'DATE HOJICHA MILK',
+  price:'42 ر.س',
+  img:'Breakfast/date_hojicha_milk.png',
+  allergens:'حليب، تمر',
+  desc:'حليب دافئ مع هوجيتشا ياباني محمص، معجون التمر الطبيعي، ولمسة قرفة دافئة',
+  ingredients:[
+    {name:'عود القرفة',detail:'لمسة قرفة دافئة',x:70,y:16},
+    {name:'معجون التمر',detail:'معجون التمر الطبيعي',x:70,y:31},
+    {name:'أوراق هوجيتشا المحمصة',detail:'هوجيتشا ياباني محمص',x:68,y:46},
+    {name:'حليب دافئ',detail:'حليب طازج دافئ',x:70,y:62},
+    {name:'كوب سيراميك',detail:'كوب التقديم السيراميكي',x:70,y:78}
+  ]
+},
+{
+  id:'orange-yuzu-juice',
+  category:'drinks',
+  tag:'قائمة المشروبات',
+  name:'عصير اليوزو بالبرتقال',
+  en:'ORANGE YUZU JUICE',
+  price:'32 ر.س',
+  img:'Breakfast/orange_yuzu_juice.png',
+  allergens:'لا يوجد',
+  desc:'عصير برتقال طازج، يوزو ياباني، نعناع مديني — مشروب منعش وحمضي',
+  ingredients:[
+    {name:'أوراق النعناع المديني',detail:'نعناع مديني طازج',x:68,y:14},
+    {name:'ثمرة اليوزو اليابانية',detail:'حمضيات اليوزو اليابانية',x:68,y:27},
+    {name:'شرائح البرتقال الطازج',detail:'شرائح برتقال',x:68,y:40},
+    {name:'عصير البرتقال الطازج',detail:'عصير برتقال طبيعي',x:68,y:53},
+    {name:'مكعبات ثلج',detail:'ثلج',x:70,y:66},
+    {name:'كأس عصير اليوزو بالبرتقال',detail:'كأس التقديم',x:67,y:80}
+  ]
+},
+{
+  id:'ginger-turmeric-tea',
+  category:'drinks',
+  tag:'مشروب دافئ',
+  name:'شاي الزنجبيل والكركم',
+  en:'GINGER TURMERIC TEA',
+  price:'32 ر.س',
+  img:'Breakfast/ginger_turmeric_tea.png',
+  allergens:'عسل (طبيعي 100%)',
+  desc:'مشروب دافئ — زنجبيل سعودي، كركم، زعفران، عسل طبيعي، يُقدّم في كوب سيراميكي ياباني',
+  ingredients:[
+    {name:'زعفران',detail:'خيوط الزعفران',x:70,y:14},
+    {name:'عسل',detail:'عسل طبيعي',x:30,y:27},
+    {name:'زنجبيل سعودي',detail:'شرائح زنجبيل سعودي',x:70,y:40},
+    {name:'كركم',detail:'مسحوق الكركم',x:30,y:53},
+    {name:'شاي ساخن',detail:'ماء ساخن منقوع',x:70,y:66},
+    {name:'كوب سيراميكي ياباني',detail:'كوب التقديم السيراميكي',x:30,y:80}
+  ]
+},
+{
+  id:'shakshuka-tamagoyaki',
+  category:'dishes',
+  tag:'قائمة الإفطار',
+  name:'شاكشوكا تاماغوياكي',
+  en:'SHAKSHUKA TAMAGOYAKI',
+  price:'56 ر.س',
+  img:'Breakfast/shakshuka_tamagoyaki.png',
+  allergens:'بيض، حليب',
+  desc:'رول تاماغوياكي ياباني محشو بشاكشوكة الطماطم والفلفل السعودي، جبن الماعز، الكمون',
+  ingredients:[
+    {name:'رشة كمون مطحون',detail:'كمون مطحون',x:70,y:16},
+    {name:'فتات جبن الماعز',detail:'فتات جبن الماعز',x:70,y:31},
+    {name:'صلصة الشاكشوكة بالطماطم والفلفل',detail:'صلصة شاكشوكة بالطماطم والفلفل السعودي',x:66,y:46},
+    {name:'طبقات رول التاماغوياكي',detail:'رول تاماغوياكي ياباني',x:67,y:62},
+    {name:'طبق التقديم',detail:'صحن التقديم',x:70,y:78}
+  ]
+},
+{
+  id:'date-pancake-miso-caramel',
+  category:'dishes',
+  tag:'قائمة الإفطار',
+  name:'بنكيك التمر بالميسو كراميل',
+  en:'DATE PANCAKE WITH MISO CARAMEL',
+  price:'58 ر.س',
+  img:'Breakfast/date_pancake_miso_caramel.png',
+  allergens:'جلوتين، بيض، حليب، فول الصويا',
+  desc:'بنكيك سوفلية ياباني هش، معجون تمر طبيعي، صلصة ميسو الكراميل الحلوة، رشة قرفة دافئة',
+  ingredients:[
+    {name:'رشة قرفة',detail:'رشة قرفة دافئة',x:70,y:15},
+    {name:'قطرات ميسو كراميل',detail:'صلصة ميسو الكراميل الحلوة',x:68,y:30},
+    {name:'معجون التمر',detail:'معجون تمر طبيعي',x:69,y:45},
+    {name:'طبقات البانكيك السوفليه',detail:'بانكيك سوفلية ياباني هش',x:66,y:61},
+    {name:'طبق التقديم',detail:'طبق تقديم سيراميك',x:70,y:77}
+  ]
+},
+{
+  id:'miso-foul-ghee',
+  category:'dishes',
+  tag:'قائمة الإفطار',
+  name:'ميزو فول بالسمن البلدي',
+  en:'MISO FOUL WITH GHEE',
+  price:'48 ر.س',
+  img:'Breakfast/miso_foul_ghee.png',
+  allergens:'غلوتين، سمسم، منتجات الألبان',
+  desc:'فول مدمس سعودي مهروس، مع معجون ميسو ياباني، السمن البلدي وزيت الزيتون، وخبز التميس على الطريقة الحجازية',
+  ingredients:[
+    {name:'سمن بلدي',detail:'سمن بلدي',x:70,y:14},
+    {name:'زيت زيتون',detail:'زيت زيتون',x:70,y:27},
+    {name:'فول مدمس',detail:'فول مدمس مهروس',x:69,y:40},
+    {name:'معجون الميسو',detail:'معجون ميسو ياباني',x:69,y:53},
+    {name:'خبز تميس',detail:'خبز تميس على الطريقة الحجازية',x:69,y:66},
+    {name:'صحن',detail:'صحن التقديم',x:72,y:80}
+  ]
+},
+{
+  id:'mango-soy-yogurt-smoothie',
+  category:'drinks',
+  tag:'قائمة المشروب',
+  name:'مانجو سموذي الزبادي بالصويا',
+  en:'MANGO SOY YOGURT SMOOTHIE',
+  price:'32 ر.س',
+  img:'Breakfast/mango_soy_yogurt_smoothie.png',
+  allergens:'حليب، فول الصويا',
+  desc:'مانجو جازاني طازج، زبادي يوناني كريمي، حليب الصويا الياباني، هيل عطري',
+  ingredients:[
+    {name:'هيل',detail:'هيل عطري',x:70,y:16},
+    {name:'زبادي يوناني',detail:'زبادي يوناني كريمي',x:30,y:31},
+    {name:'مانجو جازاني',detail:'مكعبات مانجو جازاني طازج',x:70,y:46},
+    {name:'حليب الصويا الياباني',detail:'حليب الصويا الياباني',x:30,y:62},
+    {name:'كأس التقديم',detail:'كأس زجاجي',x:70,y:78}
+  ]
+},
+{
+  id:'edamame-sambosa',
+  category:'dishes',
+  tag:'مقبلات / فطور',
+  name:'سمبوسة الإدامامي',
+  en:'EDAMAME SAMBOSA',
+  price:'58 ر.س',
+  img:'Breakfast/edamame_sambosa.png',
+  allergens:'جلوتين، ألبان، صويا',
+  desc:'سمبوسة مقرمشة محشوة بإدامامي ياباني، جبن، ولومي أسود، تُقدّم مع صلصة الزبادي بالنعناع',
+  ingredients:[
+    {name:'النعناع الطازج',detail:'نعناع طازج',x:70,y:14},
+    {name:'سمبوسة مقرمشة',detail:'سمبوسة مقرمشة',x:69,y:27},
+    {name:'حبوب الإدامامي',detail:'إدامامي ياباني',x:69,y:40},
+    {name:'الجبن',detail:'جبن',x:71,y:53},
+    {name:'اللومي الأسود',detail:'لومي أسود',x:69,y:66},
+    {name:'صلصة الزبادي بالنعناع',detail:'صلصة الزبادي بالنعناع',x:66,y:80}
+  ]
+}
+];
+
+const grid=document.getElementById('grid');
+
+function render(list){
+  grid.innerHTML='';
+  list.forEach(d=>{
+    const el=document.createElement('div');
+    el.className='card';
+    el.id='card-'+d.id;
+    el.innerHTML=`
+      <span class="badge">${d.tag}</span>
+      <h2>${d.name}</h2>
+      <div class="en">${d.en}</div>
+      <div class="meta">${d.price}</div>
+      <div class="desc">${d.desc}</div>
+      <div class="stage">
+        <img class="dish-img" src="${d.img}" alt="${d.name}">
+        <div class="tags-layer">
+          ${d.ingredients.map(item=>`<div class="ing-tag" style="left:${item.x}%;top:${item.y}%">${item.name}</div>`).join('')}
+        </div>
+      </div>
+      <div class="ing-list">
+        <b>المكونات:</b>
+        <ul>${d.ingredients.map(item=>`<li><span>${item.name}</span> - ${item.detail}</li>`).join('')}</ul>
+        <div class="allergens">مسببات الحساسية: ${d.allergens}</div>
+      </div>
+      <button class="btn" onclick="toggle('${d.id}',this)">المكونات</button>
+    `;
+    grid.appendChild(el);
+  });
+}
+
+function filterItems(cat,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(cat==='all') render(ITEMS);
+  else render(ITEMS.filter(i=>i.category===cat));
+}
+
+function toggle(id,btn){
+  const c=document.getElementById('card-'+id);
+  const open=c.classList.toggle('exploded');
+  btn.textContent=open?'اجمع المكونات ✕':'المكونات';
+  btn.classList.toggle('on',open);
+}
+
+render(ITEMS);
+</script>
+</body>
+</html>
